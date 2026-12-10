@@ -11,4 +11,4 @@ select
     (trim(f.value::varchar) = 'None')           as is_silent_none_flag
 from movies m,
 lateral flatten(input => m.languages) f
-where nullif(trim(f.value::varchar), '') is not null
+where {{ clean_text('f.value::varchar') }} is not null

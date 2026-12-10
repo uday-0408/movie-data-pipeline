@@ -22,7 +22,7 @@ select
     m.imdb_id,
     '{{ role_type }}'                                       as role_type,
     f.index + 1                                             as credit_order,
-    nullif(trim(m.{{ id_col }}[f.index]::varchar), '')      as person_id,
+    {{ clean_text('m.' ~ id_col ~ '[f.index]::varchar') }}    as person_id,
     trim(f.value::varchar)                                  as person_name,
     {% if has_chars -%}
     as_array(m.cast_characters[f.index])                    as characters,
@@ -33,6 +33,6 @@ select
     {%- endif %}
 from movies m,
 lateral flatten(input => m.{{ name_col }}) f
-where nullif(trim(f.value::varchar), '') is not null
+where {{ clean_text('f.value::varchar') }} is not null
 {% if not loop.last %}union all{% endif %}
 {% endfor %}

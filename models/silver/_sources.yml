@@ -2,6 +2,7 @@ version: 2
 
 sources:
   - name: bronze
+    database: "{{ env_var('SNOWFLAKE_SOURCE_DATABASE', 'MOVIES_DATA') }}"
     schema: BRONZE
     description: Raw IMDb yearly movie CSVs loaded as TEXT with source FILE_NAME.
     tables:

@@ -7,8 +7,8 @@ with movies as (
 select
     m.imdb_id,
     f.index + 1                                as cert_order,
-    nullif(trim(f.value:country::varchar), '') as country,
-    nullif(trim(f.value:rating::varchar), '')  as rating,
-    nullif(trim(f.value:notes::varchar), '')   as notes
+    {{ clean_text('f.value:country::varchar') }} as country,
+    {{ clean_text('f.value:rating::varchar') }}  as rating,
+    {{ clean_text('f.value:notes::varchar') }}   as notes
 from movies m,
 lateral flatten(input => m.certificates_by_country) f
