@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: vw_dash_executive_kpis
+    description: Single-row executive KPI scorecard across the full 1920-2026 catalog.
+  - name: vw_dash_movie_explorer
+    description: Filterable 1-row-per-movie BI explorer with descriptors, USD metrics, and IMDb URLs.
+    columns:
+      - name: imdb_id
+        tests:
+          - unique
+          - not_null
+  - name: vw_dash_yearly_trends
+    description: Annual time-series view for box office, ratings, runtime, and coverage trends.
+  - name: vw_dash_genre_performance
+    description: Genre vs decade metrics for treemaps and heatmaps.
+  - name: vw_dash_top_movies_leaderboard
+    description: Pre-ranked leaderboard by USD gross and Bayesian weighted IMDb rating.
+  - name: vw_dash_talent_leaderboard
+    description: Role-level talent leaderboard view.
+  - name: vw_dash_studio_performance
+    description: Production company leaderboard view.
+  - name: vw_dash_country_stats
+    description: Geographic film production and USD box office by decade.
+  - name: vw_dash_parental_and_certificates
+    description: Certificate and parental severity impact view.
+  - name: vw_dash_rating_histogram
+    description: 1-to-10 star vote distribution joined to movie metadata.
+  - name: vw_dash_data_completeness
+    description: Coverage percentage by decade across ratings, financials, and parental guide.

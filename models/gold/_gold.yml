@@ -1,0 +1,67 @@
+version: 2
+
+models:
+  - name: dim_year
+    description: Release year and cinema era dimension.
+    columns:
+      - name: release_year
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_movie
+    description: Conformed movie dimension with rolled-up descriptors, tiers, and parental scores.
+    columns:
+      - name: imdb_id
+        tests:
+          - unique
+          - not_null
+      - name: parental_intensity_tier
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['none', 'mild', 'moderate', 'severe', 'unknown']
+
+  - name: fact_movie_performance
+    description: Core fact table at 1-row-per-movie grain with currency-isolated USD measures.
+    columns:
+      - name: imdb_id
+        tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_movie')
+                field: imdb_id
+
+  - name: dim_person
+    description: Conformed person dimension across all IMDb credit roles.
+    columns:
+      - name: person_id
+        tests:
+          - unique
+          - not_null
+
+  - name: mart_yearly_trends
+    description: Annual cinema KPIs (1920-2026).
+    columns:
+      - name: release_year
+        tests:
+          - unique
+          - not_null
+
+  - name: mart_genre_performance
+    description: Genre KPIs broken down by decade.
+  - name: mart_talent_leaderboard
+    description: Role-level talent leaderboard across directors, cast, writers, etc.
+  - name: mart_studio_performance
+    description: Production company performance mart.
+    columns:
+      - name: company_name
+        tests:
+          - unique
+          - not_null
+  - name: mart_country_stats
+    description: Country of origin film output and USD box office by decade.
+  - name: mart_parental_guide_impact
+    description: Certificate vs parental severity impact on ratings and box office.

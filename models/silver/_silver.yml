@@ -1,0 +1,103 @@
+version: 2
+
+models:
+  - name: stg_movies
+    description: Cleaned, strictly typed, deduplicated IMDb feature films (1920-2026).
+    columns:
+      - name: imdb_id
+        description: Unique IMDb title ID (tt...).
+        tests:
+          - unique
+          - not_null
+      - name: release_year
+        tests:
+          - not_null
+      - name: sex_nudity_severity
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['none', 'mild', 'moderate', 'severe']
+              config:
+                where: "sex_nudity_severity is not null"
+
+  - name: int_movie_genres
+    description: Normalized 1-row-per-movie-genre bridge table.
+    columns:
+      - name: imdb_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_movies')
+                field: imdb_id
+      - name: genre
+        tests:
+          - not_null
+
+  - name: int_movie_interests
+    description: Normalized movie themes, sub-genres, and franchises.
+    columns:
+      - name: imdb_id
+        tests:
+          - not_null
+
+  - name: int_movie_countries
+    description: Normalized countries of origin per film.
+    columns:
+      - name: imdb_id
+        tests:
+          - not_null
+
+  - name: int_movie_languages
+    description: Normalized spoken languages per film (preserves IMDb 'None' marker).
+    columns:
+      - name: imdb_id
+        tests:
+          - not_null
+
+  - name: int_movie_production_companies
+    description: Normalized production companies per film.
+    columns:
+      - name: imdb_id
+        tests:
+          - not_null
+
+  - name: int_movie_credits
+    description: Unified credits bridge across all 10 IMDb credit roles.
+    columns:
+      - name: imdb_id
+        tests:
+          - not_null
+      - name: role_type
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['DIRECTOR', 'WRITER', 'CAST', 'PRODUCER', 'COMPOSER', 'CINEMATOGRAPHER', 'EDITOR', 'CASTING_DIRECTOR', 'PRODUCTION_DESIGNER', 'COSTUME_DESIGNER']
+
+  - name: int_movie_rating_histogram
+    description: Exploded 1-10 star rating votes per film.
+    columns:
+      - name: star_rating
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+
+  - name: int_movie_certificates
+    description: Exploded parental certificates by country.
+    columns:
+      - name: imdb_id
+        tests:
+          - not_null
+
+  - name: int_movie_release_dates
+    description: Exploded regional and festival release dates.
+    columns:
+      - name: imdb_id
+        tests:
+          - not_null
+
+  - name: vw_data_quality_audit
+    description: Silver layer data quality and deduplication audit view.

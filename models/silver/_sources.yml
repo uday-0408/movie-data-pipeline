@@ -1,0 +1,15 @@
+version: 2
+
+sources:
+  - name: bronze
+    schema: BRONZE
+    description: Raw IMDb yearly movie CSVs loaded as TEXT with source FILE_NAME.
+    tables:
+      - name: merged_movies_data
+        identifier: MERGED_MOVIES_DATA
+        description: 107 yearly IMDb files (1920-2026), 1,000 rows per file, 99 TEXT columns.
+        columns:
+          - name: IMDB_ID
+            description: IMDb title identifier (tt...).
+            tests:
+              - not_null
