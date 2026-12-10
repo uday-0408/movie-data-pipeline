@@ -16,22 +16,23 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  DBT_PROFILES_DIR: ${{ runner.temp }}/dbt-profile
+  DBT_PROFILES_DIR: /tmp/dbt-profile
   DBT_CI_SCHEMA_PREFIX: CI_${{ github.run_id }}_${{ github.run_attempt }}
-  SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
-  SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER }}
-  SNOWFLAKE_PASSWORD: ${{ secrets.SNOWFLAKE_PASSWORD }}
-  SNOWFLAKE_ROLE: ${{ secrets.SNOWFLAKE_ROLE || 'SYSADMIN' }}
-  SNOWFLAKE_WAREHOUSE: ${{ secrets.SNOWFLAKE_WAREHOUSE || 'COMPUTE_WH' }}
-  SNOWFLAKE_DATABASE_DEV: ${{ secrets.SNOWFLAKE_DATABASE_DEV || 'MOVIES_DATA_DEV' }}
-  SNOWFLAKE_DATABASE_UAT: ${{ secrets.SNOWFLAKE_DATABASE_UAT || 'MOVIES_DATA_UAT' }}
-  SNOWFLAKE_DATABASE_PROD: ${{ secrets.SNOWFLAKE_DATABASE_PROD || 'MOVIES_DATA_PROD' }}
-  SNOWFLAKE_SOURCE_DATABASE: ${{ secrets.SNOWFLAKE_SOURCE_DATABASE || 'MOVIES_DATA' }}
 
 jobs:
   validate-dummy-schema:
     name: Validate in temporary CI schemas
     runs-on: ubuntu-latest
+    env:
+      SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+      SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER }}
+      SNOWFLAKE_PASSWORD: ${{ secrets.SNOWFLAKE_PASSWORD }}
+      SNOWFLAKE_ROLE: ${{ secrets.SNOWFLAKE_ROLE || 'SYSADMIN' }}
+      SNOWFLAKE_WAREHOUSE: ${{ secrets.SNOWFLAKE_WAREHOUSE || 'COMPUTE_WH' }}
+      SNOWFLAKE_DATABASE_DEV: ${{ secrets.SNOWFLAKE_DATABASE_DEV || 'MOVIES_DATA_DEV' }}
+      SNOWFLAKE_DATABASE_UAT: ${{ secrets.SNOWFLAKE_DATABASE_UAT || 'MOVIES_DATA_UAT' }}
+      SNOWFLAKE_DATABASE_PROD: ${{ secrets.SNOWFLAKE_DATABASE_PROD || 'MOVIES_DATA_PROD' }}
+      SNOWFLAKE_SOURCE_DATABASE: ${{ secrets.SNOWFLAKE_SOURCE_DATABASE || 'MOVIES_DATA' }}
 
     steps:
       - name: Check required Snowflake secrets
@@ -79,25 +80,26 @@ jobs:
             --target ci
 
   deploy-uat:
-    name: Deploy to UAT (${{ env.SNOWFLAKE_DATABASE_UAT }})
+    name: Deploy to UAT
     needs: validate-dummy-schema
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    env:
+      SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+      SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER }}
+      SNOWFLAKE_PASSWORD: ${{ secrets.SNOWFLAKE_PASSWORD }}
+      SNOWFLAKE_ROLE: ${{ secrets.SNOWFLAKE_ROLE || 'SYSADMIN' }}
+      SNOWFLAKE_WAREHOUSE: ${{ secrets.SNOWFLAKE_WAREHOUSE || 'COMPUTE_WH' }}
+      SNOWFLAKE_DATABASE_DEV: ${{ secrets.SNOWFLAKE_DATABASE_DEV || 'MOVIES_DATA_DEV' }}
+      SNOWFLAKE_DATABASE_UAT: ${{ secrets.SNOWFLAKE_DATABASE_UAT || 'MOVIES_DATA_UAT' }}
+      SNOWFLAKE_DATABASE_PROD: ${{ secrets.SNOWFLAKE_DATABASE_PROD || 'MOVIES_DATA_PROD' }}
+      SNOWFLAKE_SOURCE_DATABASE: ${{ secrets.SNOWFLAKE_SOURCE_DATABASE || 'MOVIES_DATA' }}
 
     steps:
-      - name: Check required Snowflake secrets
-        id: secrets_check
-        run: |
-          if [ -z "$SNOWFLAKE_ACCOUNT" ] || [ -z "$SNOWFLAKE_USER" ] || [ -z "$SNOWFLAKE_PASSWORD" ]; then
-            echo "::error::Missing required GitHub Secrets: SNOWFLAKE_ACCOUNT, SNOWFLAKE_USER, SNOWFLAKE_PASSWORD. Add them in Settings > Secrets and variables > Actions."
-            exit 1
-          fi
-
       - name: Check out repository
         uses: actions/checkout@v4
 
       - name: Install dbt Fusion CLI
-        id: install_dbt
         run: |
           curl -fsSL https://public.cdn.getdbt.com/fs/install/install.sh | sh -s -- --update
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
@@ -120,25 +122,26 @@ jobs:
         run: dbt build --target uat
 
   deploy-prod:
-    name: Deploy to Prod (${{ env.SNOWFLAKE_DATABASE_PROD }})
+    name: Deploy to Prod
     needs: deploy-uat
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    env:
+      SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+      SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER }}
+      SNOWFLAKE_PASSWORD: ${{ secrets.SNOWFLAKE_PASSWORD }}
+      SNOWFLAKE_ROLE: ${{ secrets.SNOWFLAKE_ROLE || 'SYSADMIN' }}
+      SNOWFLAKE_WAREHOUSE: ${{ secrets.SNOWFLAKE_WAREHOUSE || 'COMPUTE_WH' }}
+      SNOWFLAKE_DATABASE_DEV: ${{ secrets.SNOWFLAKE_DATABASE_DEV || 'MOVIES_DATA_DEV' }}
+      SNOWFLAKE_DATABASE_UAT: ${{ secrets.SNOWFLAKE_DATABASE_UAT || 'MOVIES_DATA_UAT' }}
+      SNOWFLAKE_DATABASE_PROD: ${{ secrets.SNOWFLAKE_DATABASE_PROD || 'MOVIES_DATA_PROD' }}
+      SNOWFLAKE_SOURCE_DATABASE: ${{ secrets.SNOWFLAKE_SOURCE_DATABASE || 'MOVIES_DATA' }}
 
     steps:
-      - name: Check required Snowflake secrets
-        id: secrets_check
-        run: |
-          if [ -z "$SNOWFLAKE_ACCOUNT" ] || [ -z "$SNOWFLAKE_USER" ] || [ -z "$SNOWFLAKE_PASSWORD" ]; then
-            echo "::error::Missing required GitHub Secrets: SNOWFLAKE_ACCOUNT, SNOWFLAKE_USER, SNOWFLAKE_PASSWORD. Add them in Settings > Secrets and variables > Actions."
-            exit 1
-          fi
-
       - name: Check out repository
         uses: actions/checkout@v4
 
       - name: Install dbt Fusion CLI
-        id: install_dbt
         run: |
           curl -fsSL https://public.cdn.getdbt.com/fs/install/install.sh | sh -s -- --update
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
